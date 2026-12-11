@@ -29,13 +29,15 @@ Im Demo-Modus liegen Bestellungen nur im Speicher und verschwinden beim Neustart
 
 ## Mit Supabase verbinden
 
-1. In Supabase: *SQL Editor* → Inhalt von `supabase/migrations/0001_init.sql` ausführen.
+1. In Supabase: *SQL Editor* → Inhalt von `supabase/migrations/0001_init.sql` ausführen, danach `0002_grants.sql` (neue Supabase-Projekte geben dem Server sonst keinen Tabellenzugriff).
 2. Optional die Demo-Pizzeria anlegen: `supabase/seed.sql` ausführen.
 3. In Supabase unter *Project Settings → API* die **Project URL** und den **service_role key** kopieren.
 4. Lokal: `.env.example` nach `.env.local` kopieren und beide Werte eintragen.
    Auf Vercel: *Settings → Environment Variables* → `SUPABASE_URL` und `SUPABASE_SERVICE_ROLE_KEY`.
 
 Der service_role key ist geheim: nie in den Chat, nie ins Repo, nie in den Browser.
+
+Verbindung prüfen: `/api/health` zeigt, ob die Datenbank erreichbar ist (ohne Geheimnisse).
 
 ## Eigene Domain für ein Restaurant
 
