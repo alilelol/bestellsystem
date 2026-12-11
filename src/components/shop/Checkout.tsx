@@ -23,7 +23,7 @@ export type CheckoutData = {
   city: string;
   address_note: string;
   order_note: string;
-  payment_method: "cash" | "card_on_delivery";
+  payment_method: "cash"; // online payment (Stripe) comes next
 };
 
 const SAVED_KEY = "checkout-details";
@@ -49,7 +49,7 @@ export function Checkout({ restaurant, mode, postcode, totals, submit, onBack }:
       city: saved.city ?? restaurant.city,
       address_note: saved.address_note ?? "",
       order_note: "",
-      payment_method: restaurant.accepts_cash ? "cash" : "card_on_delivery",
+      payment_method: "cash",
     };
   });
   const [error, setError] = useState<string | null>(null);
@@ -118,13 +118,6 @@ export function Checkout({ restaurant, mode, postcode, totals, submit, onBack }:
               checked={data.payment_method === "cash"}
               onChange={() => setData((d) => ({ ...d, payment_method: "cash" }))}
               label={mode === "delivery" ? "Bar bei Lieferung" : "Bar bei Abholung"}
-            />
-          )}
-          {restaurant.accepts_card_on_delivery && (
-            <PayOption
-              checked={data.payment_method === "card_on_delivery"}
-              onChange={() => setData((d) => ({ ...d, payment_method: "card_on_delivery" }))}
-              label={mode === "delivery" ? "Karte bei Lieferung (EC / Kreditkarte)" : "Karte bei Abholung"}
             />
           )}
         </div>

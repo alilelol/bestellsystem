@@ -17,7 +17,7 @@ const optionalText = (max: number) =>
 export const placeOrderSchema = z.object({
   slug: text(100),
   type: z.enum(["delivery", "pickup"]),
-  payment_method: z.enum(["cash", "card_on_delivery"]),
+  payment_method: z.enum(["cash"]),
   customer: z.object({
     name: text(100),
     phone: z.string().trim().regex(/^[+0-9 ()/-]{6,30}$/, "Bitte eine gültige Telefonnummer angeben."),
@@ -66,8 +66,6 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   if (input.type === "delivery" && !restaurant.offers_delivery) return { ok: false, error: "Lieferung ist nicht verfügbar." };
   if (input.type === "pickup" && !restaurant.offers_pickup) return { ok: false, error: "Abholung ist nicht verfügbar." };
   if (input.payment_method === "cash" && !restaurant.accepts_cash) return { ok: false, error: "Barzahlung ist nicht möglich." };
-  if (input.payment_method === "card_on_delivery" && !restaurant.accepts_card_on_delivery)
-    return { ok: false, error: "Kartenzahlung bei Lieferung ist nicht möglich." };
 
   let lines;
   try {
