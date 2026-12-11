@@ -12,16 +12,22 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Bitte E-Mail und Passwort eingeben." };
 
+  const since = new Date(Date.now() - 15 * 60_000).toISOString();
+  const recent = await db().from("login_attempts").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
+  if ((recent.count ?? 0) >= 5) return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten nochmal versuchen." };
+
   const user = check(await db().from("app_users").select("id, password_hash").eq("email", email).maybeSingle()) as {
     id: string;
     password_hash: string;
   } | null;
   const ok = user ? await verifyPassword(password, user.password_hash) : false;
   if (!user || !ok) {
+    await db().from("login_attempts").insert({ email });
     await new Promise((r) => setTimeout(r, 800)); // slow down guessing
     return { error: "E-Mail oder Passwort ist falsch." };
   }
   await db().from("app_users").update({ last_login_at: new Date().toISOString() }).eq("id", user.id);
+  await db().from("login_attempts").delete().eq("email", email);
   await createSession(user.id);
   redirect("/admin");
 }

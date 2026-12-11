@@ -28,6 +28,9 @@ export async function POST(request: Request) {
   if (isDemoMode) return Response.json({ ok: true });
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { website, ...lead } = parsed.data;
+  const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+  const recent = await db().from("leads").select("id", { count: "exact", head: true }).eq("phone", lead.phone).gte("created_at", hourAgo);
+  if ((recent.count ?? 0) >= 3) return Response.json({ ok: true }); // duplicate or spam: accept quietly
   const { error } = await db().from("leads").insert(lead);
   if (error) {
     console.error("lead insert failed", error.message);

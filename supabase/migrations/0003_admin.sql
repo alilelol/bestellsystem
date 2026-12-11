@@ -57,3 +57,13 @@ alter table promotions enable row level security;
 alter table leads      enable row level security;
 
 grant all on app_users, promotions, leads to service_role;
+
+-- Failed logins, to slow down password guessing
+create table login_attempts (
+  id          bigint generated always as identity primary key,
+  email       text not null,
+  created_at  timestamptz not null default now()
+);
+create index on login_attempts (email, created_at desc);
+alter table login_attempts enable row level security;
+grant all on login_attempts to service_role;
