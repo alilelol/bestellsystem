@@ -139,7 +139,7 @@ export function RestaurantsTable({ rows }: { rows: RestaurantRow[] }) {
         <p className="text-sm text-neutral-500">Noch keine Restaurants.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[820px] text-sm [&_td]:px-3 [&_th]:px-3">
             <thead>
               <tr className="text-left text-xs text-neutral-500">
                 <th className="py-2 font-medium">Restaurant</th>
@@ -249,11 +249,13 @@ export function LeadsList({ leads }: { leads: Lead[] }) {
                 {l.message && <p className="text-xs text-neutral-600">„{l.message}“</p>}
                 <p className="text-xs text-neutral-400">{new Date(l.created_at).toLocaleString("de-DE", { timeZone: "Europe/Berlin" })}</p>
               </div>
-              <Select value={l.status} disabled={pending} onChange={(e) => exec(() => setLeadStatus(l.id, e.target.value))} className="w-40">
-                {LEAD_STATUSES.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </Select>
+              <div className="w-40 shrink-0">
+                <Select value={l.status} disabled={pending} onChange={(e) => exec(() => setLeadStatus(l.id, e.target.value))} aria-label="Status der Anfrage">
+                  {LEAD_STATUSES.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </Select>
+              </div>
             </li>
           ))}
         </ul>
@@ -275,7 +277,7 @@ export function TeamPanel({ team }: { team: { id: string; email: string; name: s
         ))}
       </ul>
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Colin" /></Field>
+        <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Vorname" /></Field>
         <Field label="E-Mail"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Button
           disabled={pending}

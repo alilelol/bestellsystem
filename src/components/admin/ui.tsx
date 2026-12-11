@@ -26,6 +26,9 @@ export function Card({ title, description, children, className = "" }: { title?:
 export const inputClass =
   "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none";
 
+/** Base field classes; a width in `extra` (w-24, min-w-0 flex-1 …) replaces the default full width. */
+const fieldClass = (extra = "") => (/(^|\s)(w-|flex-1)/.test(extra) ? inputClass.replace("w-full ", "") : inputClass) + (extra ? ` ${extra}` : "");
+
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block">
@@ -37,15 +40,15 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 export function Input(props: ComponentProps<"input">) {
-  return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
+  return <input {...props} className={fieldClass(props.className)} />;
 }
 
 export function Textarea(props: ComponentProps<"textarea">) {
-  return <textarea {...props} className={`${inputClass} ${props.className ?? ""}`} />;
+  return <textarea {...props} className={fieldClass(props.className)} />;
 }
 
 export function Select(props: ComponentProps<"select">) {
-  return <select {...props} className={`${inputClass} ${props.className ?? ""}`} />;
+  return <select {...props} className={fieldClass(props.className)} />;
 }
 
 export function Checkbox({ label, ...props }: ComponentProps<"input"> & { label: ReactNode }) {
