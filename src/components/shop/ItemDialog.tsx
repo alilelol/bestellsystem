@@ -49,6 +49,10 @@ export function ItemDialog({ item, onAdd, onClose }: Props) {
         className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
+        {item.image_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={item.image_url} alt="" className="h-48 w-full rounded-t-2xl object-cover" />
+        )}
         <div className="flex items-start justify-between gap-4 border-b border-neutral-200 p-5">
           <div>
             <h2 className="text-xl font-bold text-neutral-900">{item.name}</h2>

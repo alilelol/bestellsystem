@@ -14,6 +14,8 @@ type Info = {
   total_cents: number;
   subtotal_cents: number;
   delivery_fee_cents: number;
+  discount_cents: number;
+  promotion_titles: string[];
   payment_method: PaymentMethod;
   items: { name: string; quantity: number; options: OrderItemOption[]; line_total_cents: number }[];
 };
@@ -127,6 +129,13 @@ export function OrderStatus({ orderId, shopKey, restaurantName, restaurantPhone,
         ))}
       </ul>
       <div className="mt-2 space-y-1 border-t border-neutral-200 pt-3 text-sm text-neutral-700">
+        {info.discount_cents > 0 && (
+          <div className="flex justify-between text-green-700">
+            <span>Rabatt</span>
+            <span>−{euro(info.discount_cents)}</span>
+          </div>
+        )}
+        {info.promotion_titles.length > 0 && <p className="text-xs text-green-700">🎁 {info.promotion_titles.join(" · ")}</p>}
         {info.type === "delivery" && (
           <div className="flex justify-between">
             <span>Liefergebühr</span>

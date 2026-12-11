@@ -229,6 +229,12 @@ function OrderDetails({ order }: { order: OrderWithItems }) {
         ))}
       </ul>
       {order.order_note && <p className="mt-3 rounded-lg bg-yellow-100 p-2 font-semibold text-yellow-900">Hinweis: {order.order_note}</p>}
+      {(order.promotion_titles ?? []).length > 0 && (
+        <p className="mt-2 text-sm font-semibold text-green-700">
+          🎁 {order.promotion_titles.join(" · ")}
+          {order.discount_cents > 0 && ` (−${euro(order.discount_cents)})`}
+        </p>
+      )}
 
       <div className="mt-3 grid gap-1 border-t border-neutral-200 pt-3 text-neutral-800">
         <p className="font-semibold">
@@ -358,6 +364,8 @@ function printReceipt(order: OrderWithItems) {
     <div>${time(order.created_at)} Uhr</div><hr>
     <table>${lines}</table><hr>
     ${order.order_note ? `<b>Hinweis: ${esc(order.order_note)}</b><hr>` : ""}
+    ${order.discount_cents > 0 ? `<div>Rabatt: -${euro(order.discount_cents)}</div>` : ""}
+    ${order.type === "delivery" ? `<div>Liefergebühr: ${euro(order.delivery_fee_cents)}</div><hr>` : ""}
     <div>${esc(order.customer_name)}<br>${esc(order.customer_phone)}</div>
     ${order.type === "delivery" ? `<div>${esc(`${order.street} ${order.house_number}`)}<br>${esc(`${order.postcode} ${order.city}`)}${order.address_note ? `<br>${esc(order.address_note)}` : ""}</div>` : ""}
     <hr><b>Gesamt ${euro(order.total_cents)} – ${order.payment_method === "cash" ? "BAR" : order.payment_method === "card_on_delivery" ? "KARTE" : "BEZAHLT"}</b>

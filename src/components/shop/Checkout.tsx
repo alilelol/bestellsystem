@@ -2,13 +2,15 @@
 import { useState } from "react";
 import { euro } from "@/lib/money";
 import type { PublicRestaurant } from "@/lib/types";
+import type { CartTotals } from "./Shop";
 import type { OrderMode } from "./useCart";
 
 type Props = {
   restaurant: PublicRestaurant;
   mode: OrderMode;
   postcode: string;
-  totals: { subtotal: number; fee: number; total: number };
+  totals: CartTotals;
+  firstOrderTitle: string | null;
   submit: (data: CheckoutData) => Promise<string | null>; // returns an error message or null
   onBack: () => void;
 };
@@ -36,7 +38,7 @@ function loadSaved(): Partial<CheckoutData> {
   }
 }
 
-export function Checkout({ restaurant, mode, postcode, totals, submit, onBack }: Props) {
+export function Checkout({ restaurant, mode, postcode, totals, firstOrderTitle, submit, onBack }: Props) {
   const [data, setData] = useState<CheckoutData>(() => {
     const saved = typeof window === "undefined" ? {} : loadSaved();
     return {
@@ -125,11 +127,13 @@ export function Checkout({ restaurant, mode, postcode, totals, submit, onBack }:
 
       <div className="space-y-1 rounded-xl bg-neutral-50 p-4 text-sm text-neutral-700">
         <Row label="Zwischensumme" value={euro(totals.subtotal)} />
+        {totals.discount > 0 && <Row label="Rabatt" value={`−${euro(totals.discount)}`} />}
         {mode === "delivery" && <Row label="Liefergebühr" value={totals.fee ? euro(totals.fee) : "kostenlos"} />}
         <div className="flex justify-between pt-1 text-base font-bold text-neutral-900">
           <span>Gesamt</span>
           <span>{euro(totals.total)}</span>
         </div>
+        {firstOrderTitle && <p className="pt-1 text-xs text-green-700">Neukunde? {firstOrderTitle} – wird automatisch abgezogen, falls zutreffend.</p>}
       </div>
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}

@@ -21,6 +21,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       total_cents: order.total_cents,
       subtotal_cents: order.subtotal_cents,
       delivery_fee_cents: order.delivery_fee_cents,
+      discount_cents: order.discount_cents ?? 0,
+      promotion_titles: order.promotion_titles ?? [],
       payment_method: order.payment_method,
       items: order.items.map((i) => ({ name: i.name, quantity: i.quantity, options: i.options, line_total_cents: i.line_total_cents })),
     },
