@@ -3,11 +3,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ALLERGENS, ADDITIVES } from "@/lib/allergens";
-import { berlinNow, hoursText, WEEKDAYS } from "@/lib/hours";
+import { berlinNow, hoursText, nextOpeningText, WEEKDAYS } from "@/lib/hours";
 import { euro } from "@/lib/money";
 import { applyPromotions, deliveryFee, normalizePostcode, priceLine, PricingError, type PricedLine, type PromotionResult } from "@/lib/pricing";
 import { getTheme, type Theme } from "@/lib/themes";
-import type { DeliveryZone, Menu, MenuItemWithOptions, OpeningHour, Promotion, PublicRestaurant } from "@/lib/types";
+import type { ClosedDay, DeliveryZone, Menu, MenuItemWithOptions, OpeningHour, Promotion, PublicRestaurant } from "@/lib/types";
 import { Checkout, type CheckoutData } from "./Checkout";
 import { ItemDialog } from "./ItemDialog";
 import { useCart, type CartLine } from "./useCart";
@@ -17,6 +17,7 @@ type Props = {
   menu: Menu;
   zones: DeliveryZone[];
   hours: OpeningHour[];
+  closedDays: ClosedDay[];
   promotions: Promotion[];
   open: boolean;
   basePath: string;
@@ -24,7 +25,7 @@ type Props = {
 
 export type CartTotals = { subtotal: number; discount: number; fee: number; total: number };
 
-export function Shop({ restaurant, menu, zones, hours, promotions, open, basePath }: Props) {
+export function Shop({ restaurant, menu, zones, hours, closedDays, promotions, open, basePath }: Props) {
   const router = useRouter();
   const t = getTheme(restaurant.theme);
   const cart = useCart(restaurant.id, restaurant.offers_delivery ? "delivery" : "pickup");
@@ -63,7 +64,13 @@ export function Shop({ restaurant, menu, zones, hours, promotions, open, basePat
   const count = priced.reduce((s, p) => s + p.line.quantity, 0);
 
   let blocker: string | null = null;
-  if (!accepting) blocker = restaurant.orders_paused ? "Bestellungen sind gerade pausiert." : "Gerade geschlossen.";
+  const nextOpen = open ? null : nextOpeningText(hours, closedDays);
+  if (!accepting)
+    blocker = restaurant.orders_paused
+      ? "Bestellungen sind gerade pausiert."
+      : nextOpen
+        ? `Gerade geschlossen – wir öffnen ${nextOpen}.`
+        : "Gerade geschlossen.";
   else if (priced.length === 0) blocker = "Warenkorb ist leer.";
   else if (cart.mode === "delivery" && !cart.postcode) blocker = "Bitte Postleitzahl eingeben.";
   else if (cart.mode === "delivery" && !zone) blocker = `Wir liefern nicht nach ${cart.postcode}.`;
@@ -135,7 +142,7 @@ export function Shop({ restaurant, menu, zones, hours, promotions, open, basePat
         <div className="bg-[var(--brand)] px-4 py-2 text-center text-sm font-semibold text-white">{restaurant.announcement}</div>
       )}
 
-      <Header restaurant={restaurant} theme={t} accepting={accepting} todayHours={hoursText(hours, today)} />
+      <Header restaurant={restaurant} theme={t} accepting={accepting} todayHours={hoursText(hours, today)} nextOpen={nextOpen} />
 
       {activePromos.length > 0 && (
         <div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pt-4">
@@ -237,11 +244,9 @@ export function Shop({ restaurant, menu, zones, hours, promotions, open, basePat
       {cartOpen && (
         <div className="fixed inset-0 z-50 flex items-end bg-black/50 lg:hidden" onClick={() => setCartOpen(false)}>
           <div className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 text-neutral-900" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex justify-end">
-              <button onClick={() => setCartOpen(false)} className="rounded-full p-2 text-2xl leading-none text-neutral-500" aria-label="Schließen">
-                ×
-              </button>
-            </div>
+            <button onClick={() => setCartOpen(false)} className="float-right -mr-2 -mt-1 rounded-full p-2 text-2xl leading-none text-neutral-500" aria-label="Schließen">
+              ×
+            </button>
             {cartPanel}
           </div>
         </div>
@@ -252,7 +257,19 @@ export function Shop({ restaurant, menu, zones, hours, promotions, open, basePat
   );
 }
 
-function Header({ restaurant, theme: t, accepting, todayHours }: { restaurant: PublicRestaurant; theme: Theme; accepting: boolean; todayHours: string }) {
+function Header({
+  restaurant,
+  theme: t,
+  accepting,
+  todayHours,
+  nextOpen,
+}: {
+  restaurant: PublicRestaurant;
+  theme: Theme;
+  accepting: boolean;
+  todayHours: string;
+  nextOpen: string | null;
+}) {
   const pill = t.dark || t.key === "klassisch" || t.key === "trattoria" || t.key === "street" ? "bg-black/25 text-white" : "bg-white/80 text-neutral-800 ring-1 ring-black/5";
   return (
     <header className={`relative overflow-hidden ${t.header}`}>
@@ -273,7 +290,7 @@ function Header({ restaurant, theme: t, accepting, todayHours }: { restaurant: P
           {restaurant.tagline && <p className={`mt-1 ${restaurant.cover_url ? "text-white/90" : t.headerSub}`}>{restaurant.tagline}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className={`rounded-full px-3 py-1 font-semibold ${accepting ? "bg-white text-green-700" : "bg-black/40 text-white"}`}>
-              {accepting ? "● Jetzt geöffnet" : restaurant.orders_paused ? "Bestellungen pausiert" : "Geschlossen"}
+              {accepting ? "● Jetzt geöffnet" : restaurant.orders_paused ? "Bestellungen pausiert" : nextOpen ? `Geschlossen · öffnet ${nextOpen}` : "Geschlossen"}
             </span>
             <span className={`rounded-full px-3 py-1 ${restaurant.cover_url ? "bg-black/30 text-white" : pill}`}>Heute {todayHours}</span>
             <span className={`hidden rounded-full px-3 py-1 sm:inline ${restaurant.cover_url ? "bg-black/30 text-white" : pill}`}>

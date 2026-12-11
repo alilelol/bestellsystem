@@ -59,6 +59,9 @@ async function Content({ params, searchParams }: Props) {
         <p className="ml-auto text-sm text-neutral-600">
           {valid.length} Bestellungen · {euro(valid.reduce((s, o) => s + o.total_cents, 0))}
         </p>
+        <a href={`/admin/${rid}/export?monat=${day.slice(0, 7)}`} className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold hover:bg-neutral-50">
+          Monat als Excel-Liste (CSV)
+        </a>
       </div>
 
       {orders.length === 0 ? (

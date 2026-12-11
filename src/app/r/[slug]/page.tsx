@@ -34,6 +34,7 @@ async function ShopLoader({ params }: Params) {
       menu={shop.menu}
       zones={shop.zones}
       hours={shop.hours}
+      closedDays={shop.closedDays}
       promotions={shop.promotions}
       open={isOpen(shop.hours, shop.closedDays)}
       basePath={await shopBasePath(shop.restaurant)}

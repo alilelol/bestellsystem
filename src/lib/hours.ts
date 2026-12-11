@@ -67,3 +67,25 @@ export function hoursText(hours: OpeningHour[], weekday: number): string {
     .map((h) => (formatTime(h.opens) === formatTime(h.closes) ? "durchgehend" : `${formatTime(h.opens)}–${formatTime(h.closes)}`));
   return slots.length ? slots.join(", ") : "geschlossen";
 }
+
+/** "heute um 17:00", "morgen um 11:30", "Montag um 11:30", or null if no opening in the next 7 days. */
+export function nextOpeningText(hours: OpeningHour[], closed: ClosedDay[], now: BerlinNow = berlinNow()): string | null {
+  const closedDates = new Set(closed.map((c) => c.day));
+  for (let offset = 0; offset < 8; offset++) {
+    const weekday = ((now.weekday - 1 + offset) % 7) + 1;
+    const d = new Date(`${now.date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + offset);
+    if (closedDates.has(d.toISOString().slice(0, 10))) continue;
+    const starts = hours
+      .filter((h) => h.weekday === weekday)
+      .map((h) => toMinutes(h.opens))
+      .filter((m) => offset > 0 || m > now.minutes)
+      .sort((a, b) => a - b);
+    if (starts.length) {
+      const time = `${String(Math.floor(starts[0] / 60)).padStart(2, "0")}:${String(starts[0] % 60).padStart(2, "0")}`;
+      const day = offset === 0 ? "heute" : offset === 1 ? "morgen" : WEEKDAYS[weekday - 1];
+      return `${day} um ${time}`;
+    }
+  }
+  return null;
+}
