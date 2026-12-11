@@ -29,8 +29,8 @@ Im Demo-Modus liegen Bestellungen nur im Speicher und verschwinden beim Neustart
 
 ## Mit Supabase verbinden
 
-1. In Supabase: *SQL Editor* → Inhalt von `supabase/migrations/0001_init.sql` ausführen, danach `0002_grants.sql` (neue Supabase-Projekte geben dem Server sonst keinen Tabellenzugriff).
-2. Optional die Demo-Pizzeria anlegen: `supabase/seed.sql` ausführen.
+1. In Supabase: *SQL Editor* → nacheinander `supabase/migrations/0001_init.sql`, `0002_grants.sql` (Tabellenzugriff für den Server) und `0003_admin.sql` (Logins, Designs, Aktionen, Anfragen) ausführen.
+2. Optional die Demo-Pizzeria anlegen: `supabase/seed.sql` ausführen (erst nach allen Migrationen).
 3. In Supabase unter *Project Settings → API* die **Project URL** und den **service_role key** kopieren.
 4. Lokal: `.env.example` nach `.env.local` kopieren und beide Werte eintragen.
    Auf Vercel: *Settings → Environment Variables* → `SUPABASE_URL` und `SUPABASE_SERVICE_ROLE_KEY`.
@@ -44,6 +44,12 @@ Verbindung prüfen: `/api/health` zeigt, ob die Datenbank erreichbar ist (ohne G
 1. In der Tabelle `restaurants` bei `custom_domain` die Domain eintragen (ohne `www`), z. B. `pizzeria-marco.de`.
 2. In Vercel die Domain zum Projekt hinzufügen und die DNS-Einträge beim Domain-Anbieter setzen.
 3. `PLATFORM_HOSTS` enthält die eigenen Domains (Firmenseite), alle anderen Hosts werden als Restaurant-Domain behandelt.
+
+## Verwaltung
+
+- `/admin` – Anmeldung. Beim allerersten Aufruf: Team-Konto anlegen (`/admin/setup`, geht nur einmal).
+- `/admin/plattform` – für das Team: Restaurants anlegen (mit Login für den Inhaber), Domains, Passwörter, Vorschau-Anfragen, Team.
+- `/admin/<restaurant>` – für Inhaber: Übersicht und Monatsbericht, Bestellungen, Speisekarte, Aktionen, Öffnungszeiten, Liefergebiete, Design, Einstellungen (QR-Codes, Küchen-Link, Passwort).
 
 ## Struktur
 
@@ -65,6 +71,5 @@ scripts/generate-seed.ts   Erzeugt supabase/seed.sql aus den Demo-Daten
 ## Als Nächstes
 
 - Online-Zahlung mit Stripe Connect
-- Admin-Panel für Inhaber (Speisekarte, Preise, Öffnungszeiten, Liefergebiete)
 - Bestätigung per E-Mail/SMS
-- Login statt Token-Link für die Küche
+- Automatische Rechnungen an Restaurants

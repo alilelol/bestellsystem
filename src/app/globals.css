@@ -14,3 +14,42 @@ body {
   color: #171717;
   font-family: var(--font-sans);
 }
+
+/* Company landing page ------------------------------------------------------ */
+.lp {
+  --lp-ink: #16213a;
+  --lp-thermal: #3b3f8f;
+  --lp-marker: #ffe45c;
+  --lp-desk: #e9edf2;
+  --lp-basil: #1f7a4d;
+  font-family: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  color: var(--lp-ink);
+  background: var(--lp-desk);
+}
+.lp-display {
+  font-variation-settings: "wdth" 85, "opsz" 96;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+.lp-receipt {
+  font-family: "Courier Prime", ui-monospace, monospace;
+  /* torn bottom edge */
+  --tooth: 10px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+}
+.lp-range {
+  accent-color: var(--lp-thermal);
+}
+.lp a:focus-visible,
+.lp button:focus-visible,
+.lp input:focus-visible,
+.lp textarea:focus-visible,
+.lp summary:focus-visible {
+  outline: 3px solid var(--lp-thermal);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
