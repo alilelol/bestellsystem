@@ -10,6 +10,7 @@ import {
   demoOpeningHours,
   demoOptionGroups,
   demoOptions,
+  demoPromotions,
   demoRestaurants,
 } from "../src/lib/demo-data";
 
@@ -38,7 +39,8 @@ const sql =
   insert("menu_items", demoItems) +
   insert("option_groups", demoOptionGroups) +
   insert("options", demoOptions) +
-  insert("item_option_groups", demoItemOptionGroups);
+  insert("item_option_groups", demoItemOptionGroups) +
+  insert("promotions", demoPromotions);
 
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), sql);
 console.log("supabase/seed.sql written");

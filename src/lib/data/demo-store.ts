@@ -35,6 +35,7 @@ export const demoStore: Store = {
         : demo.demoOpeningHours.filter((h) => h.restaurant_id === rid),
       closedDays: demo.demoClosedDays.filter((c) => c.restaurant_id === rid),
       zones: demo.demoDeliveryZones.filter((z) => z.restaurant_id === rid),
+      promotions: demo.demoPromotions.filter((p) => p.restaurant_id === rid),
       menu: buildMenu(
         demo.demoCategories.filter((c) => c.restaurant_id === rid),
         items,
@@ -47,6 +48,9 @@ export const demoStore: Store = {
   async setOrdersPaused(restaurantId, paused) {
     const r = state.restaurants.find((x) => x.id === restaurantId);
     if (r) r.orders_paused = paused;
+  },
+  async isFirstOrder(restaurantId, digits) {
+    return !state.orders.some((o) => o.restaurant_id === restaurantId && o.customer_phone_digits === digits && o.status !== "rejected");
   },
   async createOrder(input: NewOrder) {
     const { items, ...rest } = input;

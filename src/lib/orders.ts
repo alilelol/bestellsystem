@@ -3,7 +3,7 @@ import { z } from "zod";
 import { store, type NewOrder } from "./data";
 import { isOpen } from "./hours";
 import { euro } from "./money";
-import { deliveryFee, normalizePostcode, priceLine, PricingError } from "./pricing";
+import { applyPromotions, deliveryFee, normalizePostcode, phoneDigits, priceLine, PricingError } from "./pricing";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optionalText = (max: number) =>
@@ -86,11 +86,31 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
     fee = deliveryFee(zone, subtotal);
   }
 
+  const digits = phoneDigits(input.customer.phone);
+  const firstOrder = await store.isFirstOrder(restaurant.id, digits);
+  const promo = applyPromotions(shop.promotions, shop.menu, subtotal, fee, input.type, firstOrder);
+  fee = promo.fee_cents;
+  const total = Math.max(0, subtotal - promo.discount_cents) + fee;
+
+  const items: NewOrder["items"] = lines.map((l) => ({
+    item_id: l.item.id,
+    name: l.item.number ? `${l.item.number}. ${l.item.name}` : l.item.name,
+    quantity: l.quantity,
+    unit_price_cents: l.unit_price_cents,
+    options: l.options,
+    note: l.note,
+    line_total_cents: l.line_total_cents,
+  }));
+  for (const free of promo.free_items) {
+    items.push({ item_id: free.id, name: `Gratis: ${free.name}`, quantity: 1, unit_price_cents: 0, options: [], note: null, line_total_cents: 0 });
+  }
+
   const newOrder: NewOrder = {
     restaurant_id: restaurant.id,
     type: input.type,
     customer_name: input.customer.name,
     customer_phone: input.customer.phone,
+    customer_phone_digits: digits,
     customer_email: input.customer.email,
     street: input.address?.street ?? null,
     house_number: input.address?.house_number ?? null,
@@ -100,17 +120,11 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
     order_note: input.order_note,
     subtotal_cents: subtotal,
     delivery_fee_cents: fee,
-    total_cents: subtotal + fee,
+    discount_cents: promo.discount_cents,
+    promotion_titles: promo.titles,
+    total_cents: total,
     payment_method: input.payment_method,
-    items: lines.map((l) => ({
-      item_id: l.item.id,
-      name: l.item.number ? `${l.item.number}. ${l.item.name}` : l.item.name,
-      quantity: l.quantity,
-      unit_price_cents: l.unit_price_cents,
-      options: l.options,
-      note: l.note,
-      line_total_cents: l.line_total_cents,
-    })),
+    items,
   };
 
   const order = await store.createOrder(newOrder);

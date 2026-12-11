@@ -1,5 +1,4 @@
 // Supabase implementation. Runs only on the server with the service role key.
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   ClosedDay,
   DeliveryZone,
@@ -10,22 +9,11 @@ import type {
   Option,
   OptionGroup,
   OrderWithItems,
+  Promotion,
   Restaurant,
 } from "../types";
 import { buildMenu, type NewOrder, type Store } from "./store";
-
-let client: SupabaseClient | null = null;
-function db(): SupabaseClient {
-  client ??= createClient(process.env.SUPABASE_URL!.trim(), process.env.SUPABASE_SERVICE_ROLE_KEY!.trim(), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  return client;
-}
-
-function check<T>(res: { data: T; error: { message: string } | null }): T {
-  if (res.error) throw new Error(`Datenbankfehler: ${res.error.message}`);
-  return res.data;
-}
+import { check, db } from "./supabase-client";
 
 const ORDER_SELECT = "*, items:order_items(*)";
 
@@ -48,23 +36,35 @@ export const supabaseStore: Store = {
       const res = Array.isArray(values) ? await q.in(column, values) : await q.eq(column, values);
       return (check(res) ?? []) as T[];
     };
-    const [hours, closedDays, zones, categories, items, groups] = await Promise.all([
+    const [hours, closedDays, zones, categories, items, groups, promotions] = await Promise.all([
       all<OpeningHour>("opening_hours"),
       all<ClosedDay>("closed_days"),
       all<DeliveryZone>("delivery_zones"),
       all<MenuCategory>("menu_categories"),
       all<MenuItem>("menu_items"),
       all<OptionGroup>("option_groups"),
+      all<Promotion>("promotions"),
     ]);
     const [options, links] = await Promise.all([
       all<Option>("options", "group_id", groups.map((g) => g.id)),
       all<ItemOptionGroup>("item_option_groups", "item_id", items.map((i) => i.id)),
     ]);
-    return { restaurant, hours, closedDays, zones, menu: buildMenu(categories, items, groups, options, links) };
+    return { restaurant, hours, closedDays, zones, promotions, menu: buildMenu(categories, items, groups, options, links) };
   },
 
   async setOrdersPaused(restaurantId, paused) {
     check(await db().from("restaurants").update({ orders_paused: paused }).eq("id", restaurantId));
+  },
+
+  async isFirstOrder(restaurantId, digits) {
+    const res = await db()
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId)
+      .eq("customer_phone_digits", digits)
+      .neq("status", "rejected");
+    if (res.error) throw new Error(`Datenbankfehler: ${res.error.message}`);
+    return (res.count ?? 0) === 0;
   },
 
   async createOrder(input: NewOrder) {

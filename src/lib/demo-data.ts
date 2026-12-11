@@ -4,6 +4,7 @@ import type {
   ClosedDay,
   DeliveryZone,
   ItemOptionGroup,
+  Promotion,
   MenuCategory,
   MenuItem,
   OpeningHour,
@@ -43,6 +44,9 @@ export const demoRestaurants: Restaurant[] = [
     is_active: true,
     legal_owner: "Marco Beispiel (Demo)",
     legal_vat_id: null,
+    theme: "klassisch",
+    announcement: "Neu: Jetzt direkt bei uns bestellen – ohne Lieferportal!",
+    instagram_url: null,
   },
 ];
 
@@ -83,7 +87,7 @@ export const demoOptionGroups: OptionGroup[] = [
   { id: G.extras, restaurant_id: R, name: "Extra-Zutaten", min_select: 0, max_select: 6, sort: 2 },
   { id: G.dressing, restaurant_id: R, name: "Dressing", min_select: 1, max_select: 1, sort: 1 },
   { id: G.pasta, restaurant_id: R, name: "Nudelsorte", min_select: 1, max_select: 1, sort: 1 },
-  { id: G.drinkSize, restaurant_id: R, name: "Größe", min_select: 1, max_select: 1, sort: 1 },
+  { id: G.drinkSize, restaurant_id: R, name: "Getränkegröße", min_select: 1, max_select: 1, sort: 1 },
 ];
 
 let optN = 500;
@@ -169,3 +173,8 @@ export const demoItemOptionGroups: ItemOptionGroup[] = demoItems.flatMap((item) 
     return [{ item_id: item.id, group_id: G.drinkSize, sort: 1 }];
   return [];
 });
+
+export const demoPromotions: Promotion[] = [
+  { id: id(700), restaurant_id: R, kind: "first_order_percent", title: "10 % auf deine erste Bestellung", min_order_cents: 0, percent: 10, free_item_id: null, is_active: true, sort: 1 },
+  { id: id(701), restaurant_id: R, kind: "free_item", title: "Gratis Pizzabrötchen ab 30 €", min_order_cents: 3000, percent: null, free_item_id: id(613), is_active: true, sort: 2 },
+];

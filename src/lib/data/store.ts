@@ -13,6 +13,7 @@ import type {
   Order,
   OrderItem,
   OrderWithItems,
+  Promotion,
   Restaurant,
 } from "../types";
 
@@ -22,6 +23,7 @@ export type ShopData = {
   closedDays: ClosedDay[];
   zones: DeliveryZone[];
   menu: Menu;
+  promotions: Promotion[];
 };
 
 export type NewOrder = Omit<
@@ -37,6 +39,8 @@ export interface Store {
   getRestaurantByKitchenToken(token: string): Promise<Restaurant | null>;
   getShopData(restaurant: Restaurant): Promise<ShopData>;
   setOrdersPaused(restaurantId: string, paused: boolean): Promise<void>;
+  /** True if this phone number has no earlier (non-rejected) order at the restaurant. */
+  isFirstOrder(restaurantId: string, phoneDigits: string): Promise<boolean>;
   createOrder(order: NewOrder): Promise<OrderWithItems>;
   getOrder(restaurantId: string, orderId: string): Promise<OrderWithItems | null>;
   getOrderByDriverToken(token: string): Promise<{ order: OrderWithItems; restaurant: Restaurant } | null>;

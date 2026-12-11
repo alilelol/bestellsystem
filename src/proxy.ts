@@ -27,5 +27,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Never rewrite API routes, the kitchen/driver apps or Next.js assets.
-  matcher: ["/((?!api|_next|kueche|fahrer|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|admin|kueche|fahrer|favicon.ico|.*\\..*).*)"],
 };

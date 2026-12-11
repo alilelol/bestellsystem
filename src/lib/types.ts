@@ -25,6 +25,9 @@ export type Restaurant = {
   is_active: boolean;
   legal_owner: string | null;
   legal_vat_id: string | null;
+  theme: string;
+  announcement: string | null;
+  instagram_url: string | null;
 };
 
 /** Restaurant without secrets, safe to send to the browser. */
@@ -158,6 +161,9 @@ export type Order = {
   driver_token: string;
   created_at: string;
   accepted_at: string | null;
+  discount_cents: number;
+  promotion_titles: string[];
+  customer_phone_digits: string | null;
 };
 
 export type OrderWithItems = Order & { items: OrderItem[] };
@@ -168,4 +174,44 @@ export type CartLineInput = {
   quantity: number;
   option_ids: string[];
   note?: string;
+};
+
+export type PromotionKind = "percent_off" | "first_order_percent" | "free_delivery" | "free_item";
+
+export type Promotion = {
+  id: string;
+  restaurant_id: string;
+  kind: PromotionKind;
+  title: string;
+  min_order_cents: number;
+  percent: number | null;
+  free_item_id: string | null;
+  is_active: boolean;
+  sort: number;
+};
+
+export type AppUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  password_hash: string;
+  role: "platform" | "owner";
+  restaurant_id: string | null;
+  created_at: string;
+  last_login_at: string | null;
+};
+
+export type LeadStatus = "neu" | "kontaktiert" | "vorschau" | "kunde" | "abgesagt";
+
+export type Lead = {
+  id: string;
+  restaurant_name: string;
+  contact_name: string;
+  phone: string;
+  email: string | null;
+  city: string | null;
+  menu_link: string | null;
+  message: string | null;
+  status: LeadStatus;
+  created_at: string;
 };
